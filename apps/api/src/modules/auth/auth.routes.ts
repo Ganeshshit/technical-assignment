@@ -4,6 +4,8 @@ const router = Router();
 
 router.post("/register", authController.registerHandler);
 router.post("/login", authController.loginHandler);
+router.get("/profile", authController.getProfileHandler);
+// router.patch("/profile", authController.updateProfileHandler);
 
 //! * Optional Future Routes
 

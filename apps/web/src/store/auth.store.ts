@@ -5,8 +5,10 @@ import type {
   AuthResponse,
   LoginInput,
   RegisterInput,
+  UpdateProfileInput,
+  ChangePasswordInput,
 } from "../types/auth.types";
-import { apiClient } from "../api/client";
+import { authApi } from "../api/auth.api";
 
 type AuthState = {
   user: User | null;
@@ -19,15 +21,16 @@ type AuthActions = {
   login: (data: LoginInput) => Promise<void>;
   register: (data: RegisterInput) => Promise<void>;
   logout: () => void;
+  updateProfile: (data: UpdateProfileInput) => Promise<void>;
+  changePassword: (data: ChangePasswordInput) => Promise<void>;
   clearError: () => void;
 };
 
 type AuthStore = AuthState & AuthActions;
 
-
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       token: null,
       isLoading: false,
@@ -37,7 +40,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
 
         try {
-          const response: AuthResponse = await apiClient.login(data);
+          const response: AuthResponse = await authApi.login(data);
 
           set({
             user: response.user,
@@ -55,7 +58,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
 
         try {
-          const response: AuthResponse = await apiClient.register(data);
+          const response: AuthResponse = await authApi.register(data);
 
           set({
             user: response.user,
@@ -65,6 +68,38 @@ export const useAuthStore = create<AuthStore>()(
         } catch (err: unknown) {
           const message =
             err instanceof Error ? err.message : "Registration failed";
+          set({ error: message, isLoading: false });
+          throw err;
+        }
+      },
+
+      updateProfile: async (data) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const updatedUser = await authApi.updateProfile(data);
+
+          set({
+            user: updatedUser,
+            isLoading: false,
+          });
+        } catch (err: unknown) {
+          const message =
+            err instanceof Error ? err.message : "Failed to update profile";
+          set({ error: message, isLoading: false });
+          throw err;
+        }
+      },
+
+      changePassword: async (data) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          await authApi.changePassword(data);
+          set({ isLoading: false });
+        } catch (err: unknown) {
+          const message =
+            err instanceof Error ? err.message : "Failed to change password";
           set({ error: message, isLoading: false });
           throw err;
         }

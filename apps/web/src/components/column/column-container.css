@@ -1,0 +1,86 @@
+.column-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.5rem;
+}
+
+/* Custom scrollbar for vertical scroll */
+.column-container::-webkit-scrollbar {
+    width: 10px;
+}
+
+.column-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.column-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+    border-radius: 10px;
+    border: 2px solid #f1f5f9;
+}
+
+.column-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+}
+
+/* Firefox scrollbar */
+.column-container {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* Large screens - 4 columns max */
+@media (min-width: 1800px) {
+    .column-container {
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 2rem;
+    }
+}
+
+/* Desktop - 3 columns */
+@media (min-width: 1200px) and (max-width: 1799px) {
+    .column-container {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+/* Laptop - 2-3 columns */
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .column-container {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+/* Tablet - 2 columns */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .column-container {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+        padding: 0.5rem 0.25rem;
+    }
+}
+
+/* Mobile - 1 column */
+@media (max-width: 767px) {
+    .column-container {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0.5rem 0.25rem;
+    }
+}
+
+/* Small mobile - 1 column, tighter spacing */
+@media (max-width: 480px) {
+    .column-container {
+        gap: 0.75rem;
+        padding: 0.25rem;
+    }
+}

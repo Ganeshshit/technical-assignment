@@ -93,12 +93,14 @@ export function Register() {
     }
   };
 
-  const isFormValid =
-    formData.name &&
-    formData.email &&
-    formData.password &&
-    formData.confirmPassword &&
-    Object.keys(errors).length === 0;
+const hasErrors = Object.values(errors).some((err) => err);
+
+const isFormValid =
+  formData.name &&
+  formData.email &&
+  formData.password &&
+  formData.confirmPassword &&
+  !hasErrors;
 
   return (
     <div className="register-wrapper">

@@ -76,3 +76,37 @@ export async function login(input: LoginInput): Promise<AuthResponse> {
     token,
   };
 }
+
+export async function getUserProfile(userId: string): Promise<UserResponse> {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new Error("User not found");
+  }
+  return toUserResponse(user.toObject());
+}
+
+export async function updateUserProfile(
+  userId: string,
+  updateData: Partial<{ name: string; email: string; password: string }>,
+): Promise<UserResponse> {
+  const user = await User.findById(userId).select("+password");
+  if (!user) {
+    throw new Error("User not found");
+  }
+  if (updateData.name) {
+    user.name = updateData.name.trim();
+  }
+  if (updateData.email) {
+    const email = updateData.email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email });
+    if (existingUser && existingUser._id.toString() !== userId) {
+      throw new Error("Email already in use");
+    }
+    user.email = email;
+  }
+  if (updateData.password) {
+    user.password = await hashPassword(updateData.password);
+  }
+  await user.save();
+  return toUserResponse(user.toObject());
+}

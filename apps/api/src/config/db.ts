@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { env } from "./env";
-
 let isConnected = false;
 
 export async function connectDB(): Promise<void> {
@@ -8,17 +7,15 @@ export async function connectDB(): Promise<void> {
 
   try {
     mongoose.set("strictQuery", true);
-
     await mongoose.connect(env.MONGO_URI, {
-      serverSelectionTimeoutMS: 5000, 
-      maxPoolSize: 10, 
+      serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 10,
     });
-
     isConnected = true;
     console.log("[Mongose!] MongoDB connected");
   } catch (err) {
     console.error("[Mongose!] MongoDB connection failed");
-    
+
     if (env.NODE_ENV !== "production") {
       console.error(err);
     }

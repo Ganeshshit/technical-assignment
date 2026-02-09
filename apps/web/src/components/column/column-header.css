@@ -1,0 +1,109 @@
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.column-header-left {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Title */
+.column-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1f2937;
+    cursor: pointer;
+}
+
+/* Editing Input */
+.column-title-input {
+    flex: 1;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid #3b82f6;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    outline: none;
+}
+
+/* Task Count Badge */
+.column-badge {
+    padding: 0.125rem 0.5rem;
+    background: #e5e7eb;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* Menu */
+.column-menu-wrapper {
+    position: relative;
+}
+
+.column-menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: 0.25rem;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.column-menu-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* Dropdown */
+.column-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.25rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    min-width: 160px;
+    z-index: 20;
+    overflow: hidden;
+}
+
+.column-menu-item {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.15s ease;
+}
+
+.column-menu-item:hover {
+    background: #f3f4f6;
+}
+
+.column-menu-item.delete {
+    color: #dc2626;
+    border-top: 1px solid #e5e7eb;
+}
+
+.column-menu-icon {
+    width: 16px;
+    height: 16px;
+}

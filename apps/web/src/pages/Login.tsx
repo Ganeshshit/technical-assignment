@@ -1,12 +1,22 @@
 import { useState, FormEvent, ChangeEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  LogIn,
+  AlertCircle,
+  Loader2,
+  LayoutDashboard,
+} from "lucide-react";
+import {
   useIsLoading,
   useError,
   useLogin,
   useClearError,
 } from "../hooks/useAuth";
-
+import "./login.css";
 
 type LoginForm = {
   email: string;
@@ -20,24 +30,65 @@ export function Login() {
   const login = useLogin();
   const clearError = useClearError();
 
-
   const [formData, setFormData] = useState<LoginForm>({
     email: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validateForm = (): boolean => {
+    const errors: { email?: string; password?: string } = {};
+
+    if (!formData.email.trim()) {
+      errors.email = "Email is required";
+    } else if (!validateEmail(formData.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.password) {
+      errors.password = "Password is required";
+    } else if (formData.password.length < 6) {
+      errors.password = "Password must be at least 6 characters";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: value,
     }));
+
+    // Clear field error when user starts typing
+    if (fieldErrors[name as keyof typeof fieldErrors]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [name]: undefined,
+      }));
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     clearError();
+
+    if (!validateForm()) {
+      return;
+    }
 
     try {
       await login(formData);
@@ -48,98 +99,81 @@ export function Login() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#f5f5f5",
-        fontFamily: "sans-serif",
-      }}
-    >
-      <div
-        style={{
-          background: "white",
-          padding: "2rem",
-          borderRadius: "8px",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-          width: "100%",
-          maxWidth: "400px",
-        }}
-      >
-        <h1
-          style={{
-            marginTop: 0,
-            marginBottom: "1.5rem",
-            fontSize: "1.75rem",
-            textAlign: "center",
-          }}
-        >
-          Login to Team Boards
-        </h1>
+    <div className="login-container">
+      {/* Background Elements */}
+      <div className="login-background">
+        <div className="bg-circle bg-circle-1"></div>
+        <div className="bg-circle bg-circle-2"></div>
+        <div className="bg-circle bg-circle-3"></div>
+      </div>
 
+      {/* Login Card */}
+      <div className="login-card">
+        {/* Logo/Brand Section */}
+        <div className="login-brand">
+          <div className="brand-icon-wrapper">
+            <LayoutDashboard className="brand-icon" />
+          </div>
+          <h1 className="login-title">Welcome Back</h1>
+          <p className="login-subtitle">Sign in to continue to Team Boards</p>
+        </div>
+
+        {/* Error Alert */}
         {error && (
-          <div
-            style={{
-              padding: "0.75rem",
-              marginBottom: "1rem",
-              background: "#fee",
-              border: "1px solid #fcc",
-              borderRadius: "4px",
-              color: "#c33",
-              fontSize: "0.9rem",
-            }}
-          >
-            {error}
+          <div className="alert alert-error">
+            <AlertCircle className="alert-icon" />
+            <span className="alert-text">{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          {/* EMAIL */}
-          <div style={{ marginBottom: "1rem" }}>
-            <label
-              htmlFor="email"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: 500,
-              }}
-            >
-              Email
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} className="login-form">
+          {/* Email Field */}
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">
+              Email Address
             </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              style={{
-                width: "100%",
-                padding: "0.6rem",
-                border: "1px solid #ddd",
-                borderRadius: "4px",
-                fontSize: "1rem",
-              }}
-            />
+            <div
+              className={`input-wrapper ${
+                focusedField === "email" ? "input-focused" : ""
+              } ${fieldErrors.email ? "input-error" : ""}`}
+            >
+              <Mail className="input-icon" />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                value={formData.email}
+                onChange={handleChange}
+                onFocus={() => setFocusedField("email")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="you@example.com"
+                className="form-input"
+                disabled={isLoading}
+              />
+            </div>
+            {fieldErrors.email && (
+              <span className="field-error">{fieldErrors.email}</span>
+            )}
           </div>
 
-
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              htmlFor="password"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: 500,
-              }}
+          {/* Password Field */}
+          <div className="form-group">
+            <div className="form-label-row">
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
+              <Link to="/forgot-password" className="forgot-link">
+                Forgot password?
+              </Link>
+            </div>
+            <div
+              className={`input-wrapper ${
+                focusedField === "password" ? "input-focused" : ""
+              } ${fieldErrors.password ? "input-error" : ""}`}
             >
-              Password
-            </label>
-
-            <div style={{ position: "relative" }}>
+              <Lock className="input-icon" />
               <input
                 id="password"
                 name="password"
@@ -147,71 +181,61 @@ export function Login() {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="••••••••"
-                style={{
-                  width: "100%",
-                  padding: "0.6rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "4px",
-                  fontSize: "1rem",
-                }}
+                onFocus={() => setFocusedField("password")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="Enter your password"
+                className="form-input"
+                disabled={isLoading}
               />
-
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: "absolute",
-                  right: "8px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                  fontSize: "0.85rem",
-                  color: "#0066cc",
-                }}
+                className="password-toggle"
+                tabIndex={-1}
+                disabled={isLoading}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? (
+                  <EyeOff className="toggle-icon" />
+                ) : (
+                  <Eye className="toggle-icon" />
+                )}
               </button>
             </div>
+            {fieldErrors.password && (
+              <span className="field-error">{fieldErrors.password}</span>
+            )}
           </div>
-          <button
-            type="submit"
-            disabled={isLoading}
-            style={{
-              width: "100%",
-              padding: "0.75rem",
-              background: "#0066cc",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "1rem",
-              fontWeight: 600,
-              cursor: isLoading ? "not-allowed" : "pointer",
-              opacity: isLoading ? 0.7 : 1,
-              transition: "0.2s",
-            }}
-          >
-            {isLoading ? "Logging in..." : "Login"}
+
+          {/* Submit Button */}
+          <button type="submit" disabled={isLoading} className="submit-button">
+            {isLoading ? (
+              <>
+                <Loader2 className="button-icon button-icon-spinning" />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              <>
+                <LogIn className="button-icon" />
+                <span>Sign In</span>
+              </>
+            )}
           </button>
         </form>
-        <p
-          style={{
-            marginTop: "1.5rem",
-            textAlign: "center",
-            color: "#666",
-            fontSize: "0.9rem",
-          }}
-        >
-          Don't have an account?{" "}
-          <Link
-            to="/register"
-            style={{ color: "#0066cc", textDecoration: "none" }}
-          >
-            Register
-          </Link>
-        </p>
+
+        {/* Footer */}
+        <div className="login-footer">
+          <p className="footer-text">
+            Don't have an account?{" "}
+            <Link to="/register" className="footer-link">
+              Create account
+            </Link>
+          </p>
+        </div>
+      </div>
+
+      {/* Additional Info */}
+      <div className="login-info">
+        <p className="info-text">© 2024 Team Boards. All rights reserved.</p>
       </div>
     </div>
   );

@@ -37,3 +37,40 @@ export async function loginHandler(
     return next(error);
   }
 }
+export async function getProfileHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const userProfile = await authService.getUserProfile(userId);
+    return res.status(200).json(userProfile);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateProfileHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const updateData = req.body;
+    const updatedProfile = await authService.updateUserProfile(
+      userId,
+      updateData,
+    );
+    return res.status(200).json(updatedProfile);
+  } catch (error) {
+    return next(error);
+  }
+}

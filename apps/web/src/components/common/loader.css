@@ -1,0 +1,48 @@
+.loader-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+}
+
+.loader {
+    border-radius: 50%;
+    border-style: solid;
+    border-color: #e5e7eb;
+    border-top-color: #2563eb;
+    animation: loader-spin 0.8s linear infinite;
+}
+
+/* Sizes */
+.loader-sm {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.loader-md {
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+}
+
+.loader-lg {
+    width: 60px;
+    height: 60px;
+    border-width: 4px;
+}
+
+@keyframes loader-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Optional Glow Upgrade */
+.loader.glow {
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
+}

@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { registerSchema, loginSchema } from "./auth.schema";
 import * as authService from "./auth.service";
+import { sendError } from "../../errors";
 
 //! REGISTER
 
@@ -45,7 +46,10 @@ export async function getProfileHandler(
   try {
     const userId = req.user?.id;
     if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+      return sendError(res, 401, {
+        code: "UNAUTHORIZED",
+        message: "Unauthorized",
+      });
     }
     const userProfile = await authService.getUserProfile(userId);
     return res.status(200).json(userProfile);
@@ -62,7 +66,10 @@ export async function updateProfileHandler(
   try {
     const userId = req.user?.id;
     if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+      return sendError(res, 401, {
+        code: "UNAUTHORIZED",
+        message: "Unauthorized",
+      });
     }
     const updateData = req.body;
     const updatedProfile = await authService.updateUserProfile(

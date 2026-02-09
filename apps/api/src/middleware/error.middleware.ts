@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
-import { sendError } from "../errors";
+import { HttpError, sendError } from "../errors";
 import { env } from "../config/env";
 
 export function errorHandler(
@@ -23,10 +23,19 @@ export function errorHandler(
     return sendError(res, 400, {
       code: "BAD_REQUEST",
       message: "Validation failed",
-      details: err.errors.map((e) => ({
+      details: err.issues.map((e) => ({
         path: e.path.join("."),
         issue: e.message,
       })),
+    });
+  }
+
+  // * Application HTTP Errors
+  if (err instanceof HttpError) {
+    return sendError(res, err.status, {
+      code: err.code,
+      message: err.message,
+      details: err.details,
     });
   }
 

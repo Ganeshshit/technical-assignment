@@ -1,6 +1,7 @@
 import { User } from "./auth.model";
 import { hashPassword, comparePassword } from "../../utils/hash";
 import { signToken } from "../../utils/jwt";
+import { HttpError } from "../../errors";
 import type { RegisterInput, LoginInput } from "./auth.schema";
 import type { AuthResponse, UserResponse, IUser } from "./auth.types";
 
@@ -23,7 +24,7 @@ export async function register(input: RegisterInput): Promise<AuthResponse> {
   // !1. Check existing
   const existingUser = await User.findOne({ email }).lean();
   if (existingUser) {
-    throw new Error("User already exists");
+    throw new HttpError(409, "CONFLICT", "User already exists");
   }
 
   //! 2. Hash password
@@ -56,13 +57,13 @@ export async function login(input: LoginInput): Promise<AuthResponse> {
   //! 1. Select password explicitly
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
-    throw new Error("Invalid credentials");
+    throw new HttpError(401, "UNAUTHORIZED", "Invalid credentials");
   }
 
   //! 2. Compare password
   const isValid = await comparePassword(input.password, user.password);
   if (!isValid) {
-    throw new Error("Invalid credentials");
+    throw new HttpError(401, "UNAUTHORIZED", "Invalid credentials");
   }
 
   //! 3. Token
@@ -80,7 +81,7 @@ export async function login(input: LoginInput): Promise<AuthResponse> {
 export async function getUserProfile(userId: string): Promise<UserResponse> {
   const user = await User.findById(userId);
   if (!user) {
-    throw new Error("User not found");
+    throw new HttpError(404, "NOT_FOUND", "User not found");
   }
   return toUserResponse(user.toObject());
 }
@@ -91,7 +92,7 @@ export async function updateUserProfile(
 ): Promise<UserResponse> {
   const user = await User.findById(userId).select("+password");
   if (!user) {
-    throw new Error("User not found");
+    throw new HttpError(404, "NOT_FOUND", "User not found");
   }
   if (updateData.name) {
     user.name = updateData.name.trim();
@@ -100,7 +101,7 @@ export async function updateUserProfile(
     const email = updateData.email.toLowerCase().trim();
     const existingUser = await User.findOne({ email });
     if (existingUser && existingUser._id.toString() !== userId) {
-      throw new Error("Email already in use");
+      throw new HttpError(409, "CONFLICT", "Email already in use");
     }
     user.email = email;
   }
